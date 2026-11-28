@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Allama Iqbal: Events, Matching Game and Quiz</title>
+<style>
+:root{--bg:#fff7dc;--card:#ffffff;--ink:#1d2340;--c1:#ff5d73;--c2:#ffb000;--c3:#18b87a;--c4:#2f7bff;--c5:#8a4dff;--ok:#12a36a;--bad:#e8334a;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141a3d;--card:#222a5c;--ink:#fff8e1;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141a3d;--card:#222a5c;--ink:#fff8e1;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,'Times New Roman',serif;font-size:24px;line-height:1.4}
+header{background:linear-gradient(120deg,var(--c4),var(--c5));color:#fff;padding:36px 20px;text-align:center}
+header h1{margin:0 0 8px;font-size:clamp(34px,6vw,56px)}header p{margin:0;font-size:26px}
+main{max-width:980px;margin:0 auto;padding:20px}
+section{background:var(--card);border-radius:28px;padding:28px;margin:28px 0;border:5px solid var(--c2)}
+h2{margin:0 0 6px;font-size:clamp(30px,5vw,42px)}
+.sub{margin:0 0 18px;font-size:24px;opacity:.85}
+button{font:700 26px Georgia,serif;border:0;border-radius:18px;padding:14px 28px;color:#fff;background:var(--c1);cursor:pointer;min-height:56px}
+button.alt{background:var(--c4)}button:disabled{opacity:.5;cursor:default}
+/* animation */
+#tl{position:relative;margin:20px 0;padding-left:46px;min-height:120px}
+#tl:before{content:"";position:absolute;left:16px;top:0;bottom:0;width:8px;border-radius:4px;background:#c9ccdc}
+#fill{position:absolute;left:16px;top:0;width:8px;border-radius:4px;background:linear-gradient(var(--c1),var(--c2),var(--c3));height:0;transition:height 1.2s ease}
+.ev{position:relative;margin:0 0 14px;padding:14px 18px;border-radius:20px;color:#fff;font-size:26px;opacity:0;transform:translateX(-40px) scale(.9);transition:all .6s cubic-bezier(.3,1.5,.5,1)}
+.ev.show{opacity:1;transform:none}
+.ev:before{content:"";position:absolute;left:-38px;top:50%;width:24px;height:24px;margin-top:-12px;border-radius:50%;background:inherit;border:5px solid var(--card)}
+.ev b{display:block;font-size:34px}
+/* matching */
+#pool,#slots{display:flex;flex-wrap:wrap;gap:12px}
+.chip{font-weight:700;font-size:32px;padding:10px 24px;border-radius:16px;color:#fff;cursor:grab;user-select:none;touch-action:manipulation}
+.chip.sel{outline:6px solid var(--ink);transform:scale(1.08)}
+.slot{display:flex;align-items:center;gap:14px;flex:1 1 100%;padding:12px 16px;border:5px dashed var(--c4);border-radius:20px;min-height:84px}
+.slot .lab{flex:1;font-size:28px}
+.slot .box{min-width:150px;min-height:60px;border-radius:14px;background:rgba(127,127,160,.18);display:flex;align-items:center;justify-content:center}
+.slot.over{background:rgba(47,123,255,.15)}.slot.good{border-color:var(--ok)}.slot.wrong{border-color:var(--bad)}
+#pool{min-height:70px;margin:14px 0;padding:10px;border-radius:16px;background:rgba(127,127,160,.14)}
+#mres{font-size:30px;font-weight:700;margin-top:14px}
+/* quiz */
+.opt{display:block;width:100%;text-align:left;margin:12px 0;background:var(--c4);font-size:28px}
+.opt.right{background:var(--ok)}.opt.wrong{background:var(--bad)}
+#fb{min-height:64px;font-size:28px;font-weight:700;margin:12px 0}
+.bar{height:16px;border-radius:8px;background:#c9ccdc;overflow:hidden;margin-bottom:16px}.bar i{display:block;height:100%;width:0;background:var(--c3);transition:width .4s}
+#score{font-size:44px;text-align:center}
+</style></head><body>
+<header><h1>Allama Iqbal: Learn and Play</h1><p>Watch the events, match them, then take the quiz.</p></header>
+<main>
+<section><h2>1. Important Events</h2><p class="sub">Press play and watch the story of Iqbal’s life.</p>
+<button id="play" type="button">▶ Play animation</button>
+<div id="tl"><div id="fill"></div></div></section>
+
+<section><h2>2. Match the Event to the Year</h2><p class="sub">Drag a year onto an event, or tap a year and then tap an event.</p>
+<div id="pool"></div><div id="slots"></div>
+<p><button id="chk" class="alt" type="button">Check answers</button> <button id="rst" type="button">Try again</button></p><div id="mres"></div></section>
+
+<section><h2>3. Quiz Time</h2><div class="bar"><i id="pb"></i></div>
+<div id="q"></div><div id="fb"></div><button id="nx" type="button" hidden>Next ➜</button></section>
+</main>
+<script>
+var EV=[['1877','Born in Sialkot','#ff5d73'],['1908','Returns as a barrister with a Munich PhD','#ffb000'],['1915','Asrar-e-Khudi is published','#18b87a'],['1930','Allahabad Address: the idea of Pakistan','#2f7bff'],['1938','Passes away in Lahore','#8a4dff'],['1947','Pakistan is born','#ff5d73']];
+var tl=document.getElementById('tl'),fill=document.getElementById('fill'),pl=document.getElementById('play'),els=[];
+EV.forEach(function(e){var d=document.createElement('div');d.className='ev';d.style.background=e[2];if(e[2]==='#ffb000')d.style.color='#1d2340';d.innerHTML='<b>'+e[0]+'</b>'+e[1];tl.appendChild(d);els.push(d)});
+var timers=[];
+function play(){timers.forEach(clearTimeout);timers=[];els.forEach(function(e){e.classList.remove('show')});fill.style.height='0';pl.disabled=true;
+els.forEach(function(e,i){timers.push(setTimeout(function(){e.classList.add('show');fill.style.height=(e.offsetTop+e.offsetHeight/2)+'px';if(i===els.length-1){pl.disabled=false;pl.textContent='↻ Replay'}},500+i*1700))})}
+pl.onclick=play;play();
+/* matching */
+var M=[['Born in Sialkot','1877','#ff5d73'],['Allahabad Address','1930','#2f7bff'],['Passes away in Lahore','1938','#8a4dff'],['Pakistan is born','1947','#18b87a']];
+var pool=document.getElementById('pool'),slots=document.getElementById('slots'),sel=null,drag=null,chips=[],boxes=[];
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function chipEl(m){var c=document.createElement('div');c.className='chip';c.textContent=m[1];c.style.background=m[2];c.draggable=true;c.dataset.y=m[1];
+c.ondragstart=function(){drag=c};c.onclick=function(ev){ev.stopPropagation();if(c.parentNode!==pool){pool.appendChild(c);return}if(sel)sel.classList.remove('sel');sel=(sel===c)?null:c;if(sel)c.classList.add('sel')};return c}
+function build(){pool.innerHTML='';slots.innerHTML='';boxes=[];sel=null;document.getElementById('mres').textContent='';
+shuffle(M).forEach(function(m){pool.appendChild(chipEl(m))});
+M.forEach(function(m){var s=document.createElement('div');s.className='slot';s.innerHTML='<span class="lab">'+m[0]+'</span><div class="box"></div>';var b=s.querySelector('.box');b.dataset.y=m[1];boxes.push(s);
+function put(c){if(!c)return;var old=b.firstChild;if(old)pool.appendChild(old);b.appendChild(c);if(sel){sel.classList.remove('sel');sel=null}s.className='slot'}
+s.ondragover=function(e){e.preventDefault();s.classList.add('over')};s.ondragleave=function(){s.classList.remove('over')};
+s.ondrop=function(e){e.preventDefault();s.classList.remove('over');put(drag);drag=null};s.onclick=function(){put(sel)};slots.appendChild(s)})}
+pool.ondragover=function(e){e.preventDefault()};pool.ondrop=function(e){e.preventDefault();if(drag)pool.appendChild(drag);drag=null};
+document.getElementById('chk').onclick=function(){var n=0;boxes.forEach(function(s){var b=s.querySelector('.box'),c=b.firstChild,ok=c&&c.dataset.y===b.dataset.y;if(ok)n++;s.className='slot '+(ok?'good':'wrong')});
+document.getElementById('mres').textContent=n===4?'🎉 Perfect! 4 out of 4 correct.':n+' out of 4 correct. Fix the red ones and check again.'};
+document.getElementById('rst').onclick=build;build();
+/* quiz */
+var Q=[['Where was Allama Iqbal born?',['Sialkot','Karachi','Multan','Peshawar'],0,'Iqbal was born in Sialkot in 1877.'],
+['Which title means “Poet of the East”?',['Hakeem-ul-Ummat','Shair-e-Mashriq','Quaid-e-Azam','Mufakkir-e-Pakistan'],1,'Shair-e-Mashriq means Poet of the East.'],
+['What does “Khudi” mean in Iqbal’s philosophy?',['Wealth','Fame','Selfhood','Silence'],2,'Khudi is selfhood: know your worth and act with purpose.'],
+['In which year did Iqbal give the Allahabad Address?',['1857','1930','1947','1965'],1,'In 1930 he presented the idea of a homeland for Muslims in north-west India.'],
+['In which year was Pakistan born?',['1938','1940','1947','1956'],2,'Pakistan was born in 1947, nine years after Iqbal’s death.']];
+var qi=0,sc=0,qd=document.getElementById('q'),fb=document.getElementById('fb'),nx=document.getElementById('nx'),pb=document.getElementById('pb');
+function ask(){var q=Q[qi];fb.textContent='';fb.style.color='';nx.hidden=true;pb.style.width=(qi/Q.length*100)+'%';
+qd.innerHTML='<h3 style="font-size:32px;margin:0 0 10px">Question '+(qi+1)+' of '+Q.length+'</h3><p style="font-size:30px;margin:0 0 6px">'+q[0]+'</p>';
+q[1].forEach(function(o,i){var b=document.createElement('button');b.type='button';b.className='opt';b.textContent=o;b.onclick=function(){pick(i)};qd.appendChild(b)})}
+function pick(i){var q=Q[qi],bs=qd.querySelectorAll('.opt');bs.forEach(function(b,k){b.disabled=true;if(k===q[2])b.classList.add('right')});
+if(i===q[2]){sc++;fb.style.color='var(--ok)';fb.textContent='✅ Correct! '+q[3]}else{bs[i].classList.add('wrong');fb.style.color='var(--bad)';fb.textContent='❌ Not quite. '+q[3]}
+nx.textContent=qi===Q.length-1?'See my score ➜':'Next ➜';nx.hidden=false}
+nx.onclick=function(){qi++;if(qi<Q.length)ask();else fin()};
+function fin(){pb.style.width='100%';fb.textContent='';nx.hidden=true;var m=sc===5?'Brilliant! You know Iqbal well! 🌟':sc>=3?'Great job! Keep learning! 👏':'Good try! Watch the animation and play again. 💪';
+qd.innerHTML='<p id="score">Your score: '+sc+' / '+Q.length+'</p><p style="text-align:center;font-size:30px">'+m+'</p><p style="text-align:center"><button type="button" id="again">Play again</button></p>';
+document.getElementById('again').onclick=function(){qi=0;sc=0;ask()}}
+ask();
+</script></body></html>
